@@ -1,0 +1,38 @@
+# The dev stack's config (flockadoo-server docker/headscale/config.dev.yaml),
+# with paths for the test containers and no public DERP: the DERP map names
+# only 127.0.0.1, so nothing leaves the Docker network. Clients on one bridge
+# connect directly.
+server_url: http://CONTROL_NAME:8080
+listen_addr: 0.0.0.0:8080
+metrics_listen_addr: ""
+noise:
+  private_key_path: /var/lib/headscale/noise_private.key
+prefixes:
+  v4: PREFIX_V4
+  v6: PREFIX_V6
+  allocation: sequential
+derp:
+  server:
+    enabled: false
+  urls: []
+  paths:
+    - /etc/headscale/derp.yaml
+  auto_update_enabled: false
+database:
+  type: sqlite
+  sqlite:
+    path: /var/lib/headscale/db.sqlite
+    write_ahead_log: true
+policy:
+  mode: database
+dns:
+  magic_dns: true
+  base_domain: winglink.flockadoo.internal
+  override_local_dns: false
+  nameservers:
+    global: []
+unix_socket: /var/run/headscale/headscale.sock
+unix_socket_permission: "0666"
+log:
+  level: info
+  format: text

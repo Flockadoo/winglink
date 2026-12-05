@@ -1,0 +1,59 @@
+// Copyright (c) Tailscale Inc & contributors
+// SPDX-License-Identifier: BSD-3-Clause
+
+package main
+
+import (
+	"os"
+	"os/exec"
+	"strings"
+	"testing"
+
+	"tailscale.com/tstest/deptest"
+)
+
+// winglinkReleaseTags returns the build tags the release workflow
+// (.github/workflows/binary.yml) builds Winglink with.
+func winglinkReleaseTags(t *testing.T) string {
+	b, err := os.ReadFile("../../winglink.tags")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.TrimSpace(string(b))
+}
+
+// Flockadoo never turns on Tailscale SSH, Serve or the web client, so the
+// release build leaves their code out of the root daemon entirely
+// (TS-2026-014 to 017 were all in that code).
+func TestWinglinkReleaseOmitsSSHServeAndWebClient(t *testing.T) {
+	tags := winglinkReleaseTags(t)
+	if !strings.Contains(","+tags+",", ",ts_include_cli,") {
+		t.Fatalf("release tags %q must keep the CLI (ts_include_cli)", tags)
+	}
+
+	const msg = "the Winglink release build must not include it"
+	for _, goos := range []string{"linux", "darwin", "windows"} {
+		deptest.DepChecker{
+			GOOS:   goos,
+			GOARCH: "amd64",
+			Tags:   tags,
+			BadDeps: map[string]string{
+				"tailscale.com/ssh/tailssh": msg,
+				"tempfork/gliderlabs/ssh":   msg,
+				"github.com/pkg/sftp":       msg,
+				"tailscale.com/client/web":  msg,
+			},
+		}.Check(t)
+	}
+
+	// Serve has no package of its own; its code is files in ipnlocal.
+	out, err := exec.Command("go", "list", "-tags", tags, "-f", `{{join .GoFiles " "}}`, "tailscale.com/ipn/ipnlocal").CombinedOutput()
+	if err != nil {
+		t.Fatalf("go list: %v\n%s", err, out)
+	}
+	for f := range strings.FieldsSeq(string(out)) {
+		if f == "serve.go" {
+			t.Errorf("ipn/ipnlocal/serve.go is in the release build (tags %q)", tags)
+		}
+	}
+}

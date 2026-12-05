@@ -46,6 +46,12 @@ func TestWinglinkReleaseOmitsSSHServeAndWebClient(t *testing.T) {
 		}.Check(t)
 	}
 
+	// go list does not compile; a tag set can list cleanly and still fail
+	// to build (ts_omit_serve without ts_omit_acme does).
+	if out, err := exec.Command("go", "build", "-tags", tags, "-o", t.TempDir()+"/winglink", ".").CombinedOutput(); err != nil {
+		t.Fatalf("release tags %q do not build: %v\n%s", tags, err, out)
+	}
+
 	// Serve has no package of its own; its code is files in ipnlocal.
 	out, err := exec.Command("go", "list", "-tags", tags, "-f", `{{join .GoFiles " "}}`, "tailscale.com/ipn/ipnlocal").CombinedOutput()
 	if err != nil {

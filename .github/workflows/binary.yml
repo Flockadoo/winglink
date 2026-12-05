@@ -48,7 +48,9 @@ jobs:
           if [ "$GOOS" = "windows" ]; then
             ext=".exe"
           fi
-          ./build_dist.sh --box -o "out/winglink-${GOOS}-${GOARCH}${ext}" ./cmd/tailscaled
+          # winglink.tags: the CLI, without SSH, Serve or the web client
+          # (cmd/tailscaled/winglink_release_test.go checks it).
+          TAGS="$(cat winglink.tags)" ./build_dist.sh -o "out/winglink-${GOOS}-${GOARCH}${ext}" ./cmd/tailscaled
           cp "out/winglink-${GOOS}-${GOARCH}${ext}" "out/winglinkd-${GOOS}-${GOARCH}${ext}"
           if [ "$GOOS" = "windows" ]; then
             curl -fsSL -o wintun.zip https://www.wintun.net/builds/wintun-0.14.1.zip

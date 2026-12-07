@@ -63,3 +63,21 @@ func TestWinglinkReleaseOmitsSSHServeAndWebClient(t *testing.T) {
 		}
 	}
 }
+
+// Winglink never talks to Tailscale's servers (2026-12-07: a client held an
+// open connection to log.tailscale.com, and asked Tailscale's relays to
+// resolve our control server when DNS failed). The release tags leave that
+// code out, and a test built with exactly those tags checks it.
+func TestWinglinkReleaseContactsNoTailscale(t *testing.T) {
+	tags := winglinkReleaseTags(t)
+	for _, want := range []string{"winglink", "ts_omit_logtail", "ts_omit_netlog", "ts_omit_clientupdate", "ts_omit_captiveportal"} {
+		if !strings.Contains(","+tags+",", ","+want+",") {
+			t.Errorf("release tags %q lack %s", tags, want)
+		}
+	}
+	// -v: without the winglink tag the file is not compiled and "ok" means nothing ran.
+	out, err := exec.Command("go", "test", "-v", "-count=1", "-tags", tags, "-run", "^TestWinglinkTaggedBuild$", ".").CombinedOutput()
+	if err != nil || !strings.Contains(string(out), "--- PASS: TestWinglinkTaggedBuild") {
+		t.Fatalf("the tagged build check failed: %v\n%s", err, out)
+	}
+}

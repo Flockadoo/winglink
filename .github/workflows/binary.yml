@@ -48,7 +48,9 @@ jobs:
           if [ "$GOOS" = "windows" ]; then
             ext=".exe"
           fi
-          # winglink.tags: the CLI, without SSH, Serve or the web client
+          # winglink.tags: the CLI, without SSH, Serve or the web client, and
+          # without anything that talks to Tailscale's servers (log upload, flow
+          # logs, updates, captive-portal probes, their relays for bootstrap DNS)
           # (cmd/tailscaled/winglink_release_test.go checks it).
           TAGS="$(cat winglink.tags)" ./build_dist.sh -o "out/winglink-${GOOS}-${GOARCH}${ext}" ./cmd/tailscaled
           cp "out/winglink-${GOOS}-${GOARCH}${ext}" "out/winglinkd-${GOOS}-${GOARCH}${ext}"

@@ -1,1 +1,1 @@
-ts_include_cli,ts_omit_ssh,ts_omit_serve,ts_omit_webclient,ts_omit_acme
+ts_include_cli,ts_omit_ssh,ts_omit_serve,ts_omit_webclient,ts_omit_acme,winglink,ts_omit_logtail,ts_omit_netlog,ts_omit_clientupdate,ts_omit_captiveportal

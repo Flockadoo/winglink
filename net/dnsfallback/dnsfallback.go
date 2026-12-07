@@ -12,7 +12,6 @@ package dnsfallback
 
 import (
 	"context"
-	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -220,9 +219,6 @@ func getStaticDERPMap() *tailcfg.DERPMap {
 	}
 	return dm
 }
-
-//go:embed dns-fallback-servers.json
-var staticDERPMapJSON []byte
 
 // cachedDERPMap is the path to a cached DERP map that we loaded from our on-disk cache.
 var cachedDERPMap atomic.Pointer[tailcfg.DERPMap]
